@@ -57,6 +57,12 @@ post_install() {
 		log "Finalizando instalação"
 	fi
 
+	# greetd: o config.toml é instalado em /usr/share/voidbr-cosmic-config/greetd/
+	# (e não direto em /etc/greetd/) para não conflitar com o voidbr-umbriel-config,
+	# que também traz um; os dois entram juntos na ISO fullx. Copia aqui, antes do
+	# return do MKISO_BUILD, para valer também no build das ISOs.
+	install -Dm644 /usr/share/voidbr-cosmic-config/greetd/config.toml /etc/greetd/config.toml
+
 	if [ -n "${MKISO_BUILD:-}" ]; then
 		echo "${YELLOW}[-]${RESET} Build de ISO detectado (MKISO_BUILD) — pulando."
 		return 0
