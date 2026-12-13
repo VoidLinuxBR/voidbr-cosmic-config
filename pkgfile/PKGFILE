@@ -16,6 +16,9 @@ md5sums=('SKIP')
 makedepends=()
 depends=(
 	voidbr-wallpapers # /usr/share/backgrounds/voidbr/voidbr-wallpaper.avif
+	voidbr-utils      # voidbr-session-keyboard (modo cosmic) e a aba Idioma e região
+	python3-gobject   # voidbr-cosmic-tweaks (GTK4)
+	gtk4
 )
 backup=()
 
