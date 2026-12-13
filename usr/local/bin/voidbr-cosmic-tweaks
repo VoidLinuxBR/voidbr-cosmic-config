@@ -3,7 +3,7 @@
 #
 #   voidbr-cosmic-tweaks
 #   Created: dom 13 dez 2026 08:10:00 -04
-#   Altered: dom 13 dez 2026 08:10:00 -04
+#   Altered: dom 13 dez 2026 17:30:00 -04
 #
 #   Copyright (c) 2026, Vilmar Catafesta <vcatafesta@gmail.com>
 #   Copyright (c) 2026, VoidLinuxBR Team
@@ -11,13 +11,15 @@
 #   All rights reserved.
 #
 #   ChangeLog:
-#   - v1.0 (2026-12-13): Versão inicial — cópia do voidbr-cosmic-tweaks. Só a
-#     aba "🌐 Idioma e região" (voidbr-utils: /usr/lib/voidbr/voidbr_regiao_aba.py):
-#     as páginas de idioma e de data e hora das Configurações do COSMIC falam
-#     com serviços do systemd (locale1, timedate1), que o Void não tem. O resto
-#     (painel, aparência, papel de parede) fica nas Configurações do COSMIC. Sem
-#     aba "Tela de login": o COSMIC usa o cosmic-greeter (greetd), não o SDDM.
-#     Textos traduzidos (gettext, domínio voidbr-cosmic-tweaks).
+#   - v1.1 (2026-12-13): No modelo dos outros voidbr-*-tweaks: abas 🎨 Aparência
+#     (modo escuro, densidade, papel de parede), 📊 Painel e dock (ligar, posição,
+#     tamanho, esconder o dock), 🪟 Janelas (botões minimizar/maximizar, mosaico
+#     automático) e 🌐 Idioma e região; botões "↩️ Padrão VoidBR", "🔵 Padrão
+#     COSMIC" e "✅ Aplicar". Grava os arquivos do COSMIC (~/.config/cosmic), que
+#     ele aplica sozinho. Sem aba "Tela de login": o COSMIC usa o cosmic-greeter.
+#   - v1.0 (2026-12-13): Versão inicial — só a aba "🌐 Idioma e região": as
+#     páginas de idioma e de data e hora das Configurações do COSMIC falam com
+#     serviços do systemd (locale1, timedate1), que o Void não tem.
 #
 #   Redistribution and use in source and binary forms, with or without
 #   modification, are permitted provided that the following conditions
@@ -40,16 +42,13 @@
 #   THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ##############################################################################
 """
-VoidBR COSMIC Tweaks - ajustes do VoidBR no COSMIC: idioma, teclado e fuso
-horário do sistema, sem abrir arquivo de configuração. As páginas de idioma e
-de data e hora das Configurações do COSMIC dependem do systemd e não funcionam
-no Void; o resto (painel, aparência, papel de parede) fica nelas.
+VoidBR COSMIC Tweaks - ajustes do VoidBR no COSMIC: aparência, painel e dock,
+janelas, e idioma, teclado e fuso horário do sistema. As páginas de idioma e de
+data e hora das Configurações do COSMIC dependem do systemd e não funcionam no
+Void; a aba "Idioma e região" daqui faz isso.
 
-Requer: PyGObject (GTK4).
-    sudo xbps-install -S python3-gobject gtk4
-
-A aba vem do módulo compartilhado com os outros voidbr-*-tweaks:
-    /usr/lib/voidbr/voidbr_regiao_aba.py   (voidbr-utils)
+Requer: PyGObject (GTK4). A aba "Idioma e região" vem de /usr/lib/voidbr
+(voidbr-utils).
 
 O app só guarda a fonte dele mesmo em ~/.config/voidbr/cosmic-tweaks.json.
 """
@@ -63,7 +62,7 @@ import sys
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gio  # noqa: E402
+from gi.repository import Gtk, Gio, GLib, Pango  # noqa: E402
 
 # Tradução (gettext): textos em pt_BR, traduzidos por
 # /usr/share/locale/<idioma>/LC_MESSAGES/voidbr-cosmic-tweaks.mo
@@ -71,7 +70,7 @@ gettext.bindtextdomain("voidbr-cosmic-tweaks", "/usr/share/locale")
 gettext.textdomain("voidbr-cosmic-tweaks")
 _ = gettext.gettext
 
-VERSAO = "1.0"
+VERSAO = "1.1"
 APP_ID = "org.voidbr.CosmicTweaks"
 MODULOS = "/usr/lib/voidbr"
 
@@ -80,11 +79,23 @@ CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 PREFS_APP = os.path.join(CONFIG, "voidbr", "cosmic-tweaks.json")
 ESCALA_MIN, ESCALA_MAX = 0.7, 2.0
 
-# o mesmo visual (Tokyo Night) dos outros voidbr-*-tweaks
+PAPEL_VOIDBR = "/usr/share/backgrounds/voidbr/voidbr-wallpaper.avif"
+
+DENSIDADES = [("Compact", _("Compacta")), ("Standard", _("Padrão")),
+              ("Spacious", _("Espaçosa"))]
+POSICOES_PAINEL = [("Top", _("⬆️ Em cima")), ("Bottom", _("⬇️ Embaixo"))]
+POSICOES_DOCK = [("Bottom", _("⬇️ Embaixo")), ("Left", _("⬅️ Esquerda")),
+                 ("Right", _("➡️ Direita"))]
+TAMANHOS = [("XS", _("Muito pequeno")), ("S", _("Pequeno")), ("M", _("Médio")),
+            ("L", _("Grande")), ("XL", _("Muito grande"))]
+ESCONDER_DOCK = [("Never", _("Sempre visível")),
+                 ("OnOverlap", _("Esconder quando uma janela encostar")),
+                 ("Always", _("Esconder sempre (aparece ao passar o mouse)"))]
+
 CSS = """
 window { background-color: #1e1f29; }
 label { color: #f1f1f1; }
-.titulo-app { font-size: 20px; font-weight: 800; color: #9ece6a; }
+.titulo-app { font-size: 20px; font-weight: 800; color: #7dd3fc; }
 .subtitulo { color: #a9b1d6; font-size: 12px; }
 .rotulo-campo { font-weight: bold; }
 .dica { color: #8a8fa8; font-size: 11px; }
@@ -94,6 +105,9 @@ label { color: #f1f1f1; }
     font-weight: bold; border-radius: 10px; padding: 10px 14px; }
 .conteudo button.botao-verde:hover, .botao-verde:hover { background: #34d399; }
 .conteudo button.botao-verde:disabled, .botao-verde:disabled { background: #2a4a3f; color: #8a8fa8; }
+.conteudo button.botao-laranja, .botao-laranja { background: linear-gradient(180deg, #fbbf24, #d97706); color: white;
+    font-weight: bold; border-radius: 10px; padding: 10px 14px; }
+.conteudo button.botao-laranja:hover, .botao-laranja:hover { background: #fbbf24; }
 .conteudo button.botao-azul, .botao-azul { background: linear-gradient(180deg, #60a5fa, #2563eb); color: white;
     font-weight: bold; border-radius: 10px; padding: 10px 14px; }
 .conteudo button.botao-azul:hover, .botao-azul:hover { background: #60a5fa; }
@@ -112,9 +126,12 @@ notebook > header tab:checked label { color: #ffffff; }
 popover contents, popover arrow { background-color: #2a2b3a; }
 window.dialog button, window.messagedialog button { background: #3b3d52; border: 1px solid #4b4e66; }
 window.dialog button label, window.messagedialog button label { color: #f1f1f1; }
-window.dialog button:hover, window.messagedialog button:hover { background: #4b4e66; }
 """
 
+
+# ---------------------------------------------------------------------------
+#   preferências do próprio app
+# ---------------------------------------------------------------------------
 
 def ler_prefs_app():
     try:
@@ -134,10 +151,196 @@ def gravar_prefs_app(**valores):
         f.write("\n")
 
 
+# ---------------------------------------------------------------------------
+#   configuração do COSMIC (~/.config/cosmic/<id>/v1/<chave>, formato RON;
+#   o padrão de fábrica fica em /usr/share/cosmic/<id>/v1/<chave>)
+# ---------------------------------------------------------------------------
+
+COSMIC_USUARIO = os.path.join(CONFIG, "cosmic")
+COSMIC_SISTEMA = "/usr/share/cosmic"
+ID_MODO = "com.system76.CosmicTheme.Mode"
+ID_TK = "com.system76.CosmicTk"
+ID_COMP = "com.system76.CosmicComp"
+ID_PAINEIS = "com.system76.CosmicPanel"
+ID_PAINEL = "com.system76.CosmicPanel.Panel"
+ID_DOCK = "com.system76.CosmicPanel.Dock"
+ID_FAVORITOS = "com.system76.CosmicAppList"
+ID_FUNDO = "com.system76.CosmicBackground"
+FAVORITO_TWEAKS = "voidbr-cosmic-tweaks"
+# favoritos de fábrica do dock (cosmic-applets), se nem o usuário nem o sistema tiverem
+FAVORITOS_FABRICA = ('["firefox", "com.system76.CosmicFiles", "com.system76.CosmicEdit", '
+                     '"com.system76.CosmicTerm", "com.system76.CosmicStore", '
+                     '"com.system76.CosmicSettings"]')
+
+
+def cler(ident, chave, padrao, usuario=True):
+    """Valor RON cru (texto) da chave: o do usuário, senão o do sistema."""
+    pastas = ([COSMIC_USUARIO] if usuario else []) + [COSMIC_SISTEMA]
+    for base in pastas:
+        try:
+            with open(os.path.join(base, ident, "v1", chave), encoding="utf-8") as f:
+                return f.read().strip()
+        except OSError:
+            continue
+    return padrao
+
+
+def cgravar(ident, chave, texto):
+    """Grava num temporário e troca de uma vez: o COSMIC não lê o arquivo pela metade."""
+    arq = os.path.join(COSMIC_USUARIO, ident, "v1", chave)
+    os.makedirs(os.path.dirname(arq), exist_ok=True)
+    with open(arq + ".voidbr", "w", encoding="utf-8") as f:
+        f.write(texto + "\n")
+    os.replace(arq + ".voidbr", arq)
+
+
+def _bool(texto):
+    return str(texto).strip().lower() == "true"
+
+
+def _lista_ron(texto):
+    return re.findall(r'"([^"]*)"', texto or "")
+
+
+def _ron_lista(itens):
+    return "[\n" + "".join(f'    "{i}",\n' for i in itens) + "]"
+
+
+def papel_atual():
+    m = re.search(r'source:\s*Path\("([^"]*)"\)', cler(ID_FUNDO, "all", ""))
+    return m.group(1) if m else ""
+
+
+def papel_gravar(caminho):
+    atual = cler(ID_FUNDO, "all", "")
+    if re.search(r'source:\s*Path\("[^"]*"\)', atual):
+        novo = re.sub(r'source:\s*Path\("[^"]*"\)', 'source: Path("%s")' % caminho, atual)
+    else:
+        novo = ('(\n    output: "all",\n    source: Path("%s"),\n    filter_by_theme: true,\n'
+                '    rotation_frequency: 3600,\n    filter_method: Lanczos,\n'
+                '    scaling_mode: Zoom,\n    sampling_method: Alphanumeric,\n)' % caminho)
+    cgravar(ID_FUNDO, "all", novo)
+
+
+# ---------------------------------------------------------------------------
+#   valores
+# ---------------------------------------------------------------------------
+
+def _valores(usuario):
+    entradas = _lista_ron(cler(ID_PAINEIS, "entries", '["Panel","Dock"]', usuario))
+    return {
+        "escuro": _bool(cler(ID_MODO, "is_dark", "true", usuario)),
+        "densidade": cler(ID_TK, "interface_density", "Standard", usuario),
+        "painel": "Panel" in entradas,
+        "painel_pos": cler(ID_PAINEL, "anchor", "Top", usuario),
+        "painel_tam": cler(ID_PAINEL, "size", "XS", usuario),
+        "dock": "Dock" in entradas,
+        "dock_pos": cler(ID_DOCK, "anchor", "Bottom", usuario),
+        "dock_tam": cler(ID_DOCK, "size", "M", usuario),
+        "dock_esconder": cler(ID_DOCK, "autohide", "Never", usuario),
+        "minimizar": _bool(cler(ID_TK, "show_minimize", "true", usuario)),
+        "maximizar": _bool(cler(ID_TK, "show_maximize", "true", usuario)),
+        "mosaico": _bool(cler(ID_COMP, "autotile", "false", usuario)),
+    }
+
+
+def valores_atuais():
+    v = _valores(True)
+    v["papel"] = papel_atual()
+    v["fav_voidbr"] = FAVORITO_TWEAKS in _lista_ron(cler(ID_FAVORITOS, "favorites",
+                                                         FAVORITOS_FABRICA))
+    return v
+
+
+def valores_cosmic():
+    """Padrão COSMIC: o de fábrica (/usr/share/cosmic); o papel de parede não muda."""
+    v = _valores(False)
+    v["papel"] = None
+    v["fav_voidbr"] = None
+    return v
+
+
+def valores_voidbr():
+    """Padrão VoidBR: o COSMIC de fábrica com o papel de parede e o atalho do VoidBR."""
+    v = _valores(False)
+    v.update(escuro=True, papel=PAPEL_VOIDBR, fav_voidbr=True)
+    return v
+
+
+def aplicar(v, antes):
+    """Grava só o que mudou. Devolve (feito, erros)."""
+    feito, erros = [], []
+
+    def mudou(*ks):
+        return any(v.get(k) != antes.get(k) for k in ks)
+
+    def tentar(nome, func):
+        try:
+            func()
+            feito.append(nome)
+        except (RuntimeError, OSError) as e:
+            erros.append(f"{nome}: {e}")
+
+    if mudou("escuro"):
+        tentar(_("modo escuro"), lambda: cgravar(ID_MODO, "is_dark",
+                                                 "true" if v["escuro"] else "false"))
+    if mudou("densidade"):
+        tentar(_("densidade"), lambda: cgravar(ID_TK, "interface_density", v["densidade"]))
+    if mudou("painel", "dock"):
+        def entradas():
+            atuais = _lista_ron(cler(ID_PAINEIS, "entries", '["Panel","Dock"]'))
+            for nome, ligar in (("Panel", v["painel"]), ("Dock", v["dock"])):
+                if ligar and nome not in atuais:
+                    atuais.append(nome)
+                elif not ligar and nome in atuais:
+                    atuais.remove(nome)
+            cgravar(ID_PAINEIS, "entries", _ron_lista(atuais))
+        tentar(_("painel e dock"), entradas)
+    if mudou("painel_pos", "painel_tam"):
+        def painel():
+            cgravar(ID_PAINEL, "anchor", v["painel_pos"])
+            cgravar(ID_PAINEL, "size", v["painel_tam"])
+        tentar(_("painel"), painel)
+    if mudou("dock_pos", "dock_tam", "dock_esconder"):
+        def dock():
+            cgravar(ID_DOCK, "anchor", v["dock_pos"])
+            cgravar(ID_DOCK, "size", v["dock_tam"])
+            cgravar(ID_DOCK, "autohide", v["dock_esconder"])
+        tentar(_("dock"), dock)
+    if mudou("minimizar", "maximizar"):
+        def botoes():
+            cgravar(ID_TK, "show_minimize", "true" if v["minimizar"] else "false")
+            cgravar(ID_TK, "show_maximize", "true" if v["maximizar"] else "false")
+        tentar(_("botões da janela"), botoes)
+    if mudou("mosaico"):
+        tentar(_("mosaico"), lambda: cgravar(ID_COMP, "autotile",
+                                             "true" if v["mosaico"] else "false"))
+    if v.get("papel") and mudou("papel"):
+        tentar(_("papel de parede"), lambda: papel_gravar(v["papel"]))
+    if v.get("fav_voidbr") and not antes.get("fav_voidbr"):
+        def favorito():
+            favs = _lista_ron(cler(ID_FAVORITOS, "favorites", FAVORITOS_FABRICA))
+            if FAVORITO_TWEAKS not in favs:
+                cgravar(ID_FAVORITOS, "favorites", _ron_lista(favs + [FAVORITO_TWEAKS]))
+        tentar(_("atalho no dock"), favorito)
+    return feito, erros
+
+
+def _escolha(dd, opcoes, valor):
+    for i, (v, _r) in enumerate(opcoes):
+        if v == valor:
+            dd.set_selected(i)
+            return
+
+
+# ---------------------------------------------------------------------------
+#   janela
+# ---------------------------------------------------------------------------
+
 class JanelaTweaks(Gtk.ApplicationWindow):
     def __init__(self, app, aba_inicial=None):
         super().__init__(application=app, title="VoidBR COSMIC Tweaks")
-        self.set_default_size(720, 660)
+        self.set_default_size(740, 680)
 
         prov = Gtk.CssProvider()
         prov.load_from_data(CSS.encode("utf-8"))
@@ -194,7 +397,7 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         titulo = Gtk.Label(label="🛠️ VoidBR COSMIC Tweaks", xalign=0)
         titulo.add_css_class("titulo-app")
         caixa.append(titulo)
-        sub = Gtk.Label(label=_("Idioma, teclado e fuso horário do sistema"), xalign=0)
+        sub = Gtk.Label(label=_("Aparência, painel e dock, janelas, idioma e região"), xalign=0)
         sub.add_css_class("subtitulo")
         caixa.append(sub)
 
@@ -202,37 +405,274 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         self.abas.set_vexpand(True)
         self.abas.set_scrollable(True)
         self.indice_aba = {}
-        sys.path.insert(0, MODULOS)
-        # cada aba vem de um pacote; sem ele, a aba não aparece
-        for chave, modulo, rotulo, pacote in (
-                ("regiao", "voidbr_regiao_aba", _("🌐 Idioma e região"), "voidbr-utils"),):
-            try:
-                mod = __import__(modulo)
-                pagina = mod.criar_aba(self)
-            except ImportError:
-                print(_("aba %s desligada: falta o pacote %s") % (rotulo, pacote), file=sys.stderr)
-                continue
-            except Exception as erro:  # noqa: BLE001 - erro numa aba não derruba o app
-                print(_("aba %s desligada: %s") % (rotulo, erro), file=sys.stderr)
-                continue
+        for chave, rotulo, fabrica in (("aparencia", _("🎨 Aparência"), self._aba_aparencia),
+                                       ("painel", _("📊 Painel e dock"), self._aba_painel),
+                                       ("janelas", _("🪟 Janelas"), self._aba_janelas)):
             rolagem = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
-            rolagem.set_child(pagina)
+            rolagem.set_child(fabrica())
             self.indice_aba[chave] = self.abas.append_page(rolagem, Gtk.Label(label=rotulo))
-        if self.indice_aba:
-            caixa.append(self.abas)
-        else:
-            aviso = Gtk.Label(label=_("Nenhuma aba disponível: instale o voidbr-utils."),
-                              xalign=0, wrap=True, vexpand=True,
-                              valign=Gtk.Align.START)
-            aviso.add_css_class("aviso")
-            caixa.append(aviso)
 
+        sys.path.insert(0, MODULOS)
+        # aba "Idioma e região": vem do voidbr-utils; cada parte tem o próprio botão
+        try:
+            import voidbr_regiao_aba
+            rolagem = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+            rolagem.set_child(voidbr_regiao_aba.criar_aba(self))
+            self.indice_aba["regiao"] = self.abas.append_page(
+                rolagem, Gtk.Label(label=_("🌐 Idioma e região")))
+        except ImportError:
+            pass  # sem o voidbr-utils: o app segue sem a aba
+        except Exception as erro:  # noqa: BLE001 - erro na aba não derruba o app
+            print(_("aba Idioma e região desligada: %s") % erro, file=sys.stderr)
+        # sem aba "Tela de login": o COSMIC usa o cosmic-greeter (greetd), não o SDDM
+        self.aba_login = None
+        caixa.append(self.abas)
+
+        st = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        st.add_css_class("caixa-status")
+        self.label_status = Gtk.Label(label="", xalign=0, wrap=True)
+        st.append(self.label_status)
+        caixa.append(st)
+
+        linha = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+        b_cosmic = Gtk.Button(label=_("🔵 Padrão COSMIC"))
+        b_cosmic.add_css_class("botao-azul")
+        b_cosmic.connect("clicked", self.ao_clicar_cosmic)
+        b_voidbr = Gtk.Button(label=_("↩️ Padrão VoidBR"))
+        b_voidbr.add_css_class("botao-laranja")
+        b_voidbr.connect("clicked", self.ao_clicar_voidbr)
+        self.b_aplicar = Gtk.Button(label=_("✅ Aplicar"))
+        self.b_aplicar.add_css_class("botao-verde")
+        self.b_aplicar.connect("clicked", self.ao_clicar_aplicar)
+        for b in (b_cosmic, b_voidbr, self.b_aplicar):
+            linha.append(b)
+        caixa.append(linha)
+        # na aba "Idioma e região" cada parte tem o próprio botão: a barra daqui some lá
+        try:
+            voidbr_regiao_aba.esconder_na_aba(self.abas, self.indice_aba.get("regiao"), linha)
+        except (NameError, AttributeError):
+            pass  # sem a aba, ou voidbr-utils antigo
+
+        self.recarregar()
         if aba_inicial in self.indice_aba:
             self.abas.set_current_page(self.indice_aba[aba_inicial])
 
-    # usado pelas abas para avisos na janela
+    # ----- blocos de interface -----
+
+    def _grade(self, titulo=None):
+        g = Gtk.Grid(column_spacing=14, row_spacing=10)
+        for lado in ("top", "bottom", "start", "end"):
+            getattr(g, f"set_margin_{lado}")(14)
+        g._linha = 0
+        if titulo:
+            self._secao(g, titulo)
+        return g
+
+    def _secao(self, g, texto):
+        s = Gtk.Label(label=texto, xalign=0)
+        s.add_css_class("secao")
+        g.attach(s, 0, g._linha, 3, 1)
+        g._linha += 1
+
+    def _rotulo(self, g, texto, dica=None):
+        r = Gtk.Label(label=texto, xalign=0, hexpand=True)
+        r.add_css_class("rotulo-campo")
+        g.attach(r, 0, g._linha, 1, 1)
+        if dica:
+            d = Gtk.Label(label=dica, xalign=0, wrap=True)
+            d.add_css_class("dica")
+            g.attach(d, 0, g._linha + 1, 3, 1)
+
+    def _avanca(self, g, dica):
+        g._linha += 2 if dica else 1
+
+    def _chave(self, g, texto, dica=None):
+        self._rotulo(g, texto, dica)
+        sw = Gtk.Switch(halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
+        g.attach(sw, 1, g._linha, 2, 1)
+        self._avanca(g, dica)
+        return sw
+
+    def _lista(self, g, texto, opcoes, dica=None):
+        self._rotulo(g, texto, dica)
+        dd = Gtk.DropDown.new_from_strings([r for _v, r in opcoes])
+        dd._opcoes = list(opcoes)
+        g.attach(dd, 1, g._linha, 2, 1)
+        self._avanca(g, dica)
+        return dd
+
+    def _escala(self, g, texto, minimo, maximo, sufixo="", dica=None):
+        self._rotulo(g, texto, dica)
+        esc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, minimo, maximo, 1)
+        esc.set_size_request(220, -1)
+        esc.set_draw_value(False)
+        val = Gtk.Label(xalign=1, width_chars=6)
+        esc.connect("value-changed", lambda e: val.set_text(f"{int(e.get_value())}{sufixo}"))
+        g.attach(esc, 1, g._linha, 1, 1)
+        g.attach(val, 2, g._linha, 1, 1)
+        self._avanca(g, dica)
+        return esc
+
+    @staticmethod
+    def _valor_dd(dd):
+        i = dd.get_selected()
+        return dd._opcoes[i][0] if 0 <= i < len(dd._opcoes) else None
+
+    # ----- abas -----
+
+    def _aba_aparencia(self):
+        g = self._grade(_("Aparência"))
+        self.w_escuro = self._chave(g, _("Modo escuro"))
+        self.w_densidade = self._lista(g, _("Densidade da interface"), DENSIDADES,
+                                       _("espaço entre os elementos dos apps do COSMIC"))
+        self._secao(g, _("Papel de parede"))
+        self._rotulo(g, _("Imagem"))
+        self.l_papel = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE,
+                                 max_width_chars=28)
+        g.attach(self.l_papel, 1, g._linha, 1, 1)
+        b = Gtk.Button(label=_("🖼️ Escolher…"))
+        b.connect("clicked", self.ao_escolher_papel)
+        g.attach(b, 2, g._linha, 1, 1)
+        g._linha += 1
+        return g
+
+    def _aba_painel(self):
+        g = self._grade(_("Painel"))
+        self.w_painel = self._chave(g, _("Mostrar o painel"),
+                                    _("a barra com relógio, bandeja e menus"))
+        self.w_painel_pos = self._lista(g, _("Posição"), POSICOES_PAINEL)
+        self.w_painel_tam = self._lista(g, _("Tamanho"), TAMANHOS)
+        self._secao(g, _("Dock"))
+        self.w_dock = self._chave(g, _("Mostrar o dock"))
+        self.w_dock_pos = self._lista(g, _("Posição"), POSICOES_DOCK)
+        self.w_dock_tam = self._lista(g, _("Tamanho"), TAMANHOS)
+        self.w_dock_esconder = self._lista(g, _("Esconder"), ESCONDER_DOCK)
+        return g
+
+    def _aba_janelas(self):
+        g = self._grade(_("Barra de título"))
+        self.w_minimizar = self._chave(g, _("Botão minimizar"))
+        self.w_maximizar = self._chave(g, _("Botão maximizar"))
+        self._secao(g, _("Mosaico"))
+        self.w_mosaico = self._chave(g, _("Mosaico automático"),
+                                     _("as janelas novas se encaixam lado a lado, sem se "
+                                       "sobrepor"))
+        return g
+
+    # ----- valores na tela -----
+
+    def mostrar(self, v):
+        self.w_escuro.set_active(v["escuro"])
+        _escolha(self.w_densidade, DENSIDADES, v["densidade"])
+        if v.get("papel") is not None:
+            self.papel = v["papel"]
+        self.l_papel.set_text(os.path.basename(self.papel) if self.papel
+                              else _("— o atual —"))
+        if v.get("fav_voidbr") is not None:
+            self.fav_voidbr = v["fav_voidbr"]
+        self.w_painel.set_active(v["painel"])
+        _escolha(self.w_painel_pos, POSICOES_PAINEL, v["painel_pos"])
+        _escolha(self.w_painel_tam, TAMANHOS, v["painel_tam"])
+        self.w_dock.set_active(v["dock"])
+        _escolha(self.w_dock_pos, POSICOES_DOCK, v["dock_pos"])
+        _escolha(self.w_dock_tam, TAMANHOS, v["dock_tam"])
+        _escolha(self.w_dock_esconder, ESCONDER_DOCK, v["dock_esconder"])
+        self.w_minimizar.set_active(v["minimizar"])
+        self.w_maximizar.set_active(v["maximizar"])
+        self.w_mosaico.set_active(v["mosaico"])
+
+    def coletar(self):
+        return {
+            "escuro": self.w_escuro.get_active(),
+            "densidade": self._valor_dd(self.w_densidade),
+            "papel": self.papel,
+            "fav_voidbr": self.fav_voidbr,
+            "painel": self.w_painel.get_active(),
+            "painel_pos": self._valor_dd(self.w_painel_pos),
+            "painel_tam": self._valor_dd(self.w_painel_tam),
+            "dock": self.w_dock.get_active(),
+            "dock_pos": self._valor_dd(self.w_dock_pos),
+            "dock_tam": self._valor_dd(self.w_dock_tam),
+            "dock_esconder": self._valor_dd(self.w_dock_esconder),
+            "minimizar": self.w_minimizar.get_active(),
+            "maximizar": self.w_maximizar.get_active(),
+            "mosaico": self.w_mosaico.get_active(),
+        }
+
+    def recarregar(self):
+        self.papel = ""
+        self.fav_voidbr = False
+        self.antes = valores_atuais()
+        self.mostrar(self.antes)
+        self.antes = self.coletar()  # já normalizado como a tela mostra
+        self.status(_("✔ Configurações atuais carregadas."))
+
     def status(self, texto):
-        return False
+        self.label_status.set_text(texto)
+
+    # ----- botões -----
+
+    def ao_clicar_voidbr(self, *_args):
+        self.mostrar(valores_voidbr())
+        self.status(_("↩️ Valores padrão do VoidBR carregados. Clique em ✅ Aplicar."))
+
+    def ao_clicar_cosmic(self, *_args):
+        dlg = Gtk.AlertDialog(message=_("Carregar o padrão do COSMIC?"),
+                              detail=_("Painel em cima, dock embaixo, botões e mosaico como vêm "
+                                     "de fábrica.\n\nNada é gravado até você clicar em ✅ "
+                                     "Aplicar. O papel de parede não muda."))
+        dlg.set_buttons([_("Cancelar"), _("Carregar")])
+        dlg.set_cancel_button(0)
+        dlg.set_default_button(1)
+
+        def resposta(d, res):
+            try:
+                if d.choose_finish(res) == 1:
+                    self.mostrar(valores_cosmic())
+                    self.status(_("🔵 Valores padrão do COSMIC carregados. "
+                                  "Clique em ✅ Aplicar."))
+            except GLib.Error:
+                pass
+        dlg.choose(self, None, resposta)
+
+    def ao_clicar_aplicar(self, *_args):
+        # a tela de login (aba do voidbr-sddm-themes) vai junto no mesmo Aplicar
+        pendente = getattr(self.aba_login, "pendente", None)
+        if pendente is not None and pendente():
+            self.aba_login.aplicar()
+        v = self.coletar()
+        feito, erros = aplicar(v, self.antes)
+        self.antes = v
+        if erros:
+            self.status("⚠️ " + "; ".join(erros) +
+                        ((_(" — o resto foi aplicado: %s.") % ", ".join(feito)) if feito else ""))
+        elif feito:
+            self.status(_("✅ Aplicado: %s.") % ", ".join(feito))
+        elif not getattr(self.aba_login, "ocupado", False):
+            self.status(_("ℹ️ Nada mudou."))
+
+    def ao_escolher_papel(self, *_args):
+        dlg = Gtk.FileDialog(title=_("Papel de parede"), modal=True)
+        filtro = Gtk.FileFilter(name=_("Imagens"))
+        filtro.add_mime_type("image/*")
+        lista = Gio.ListStore.new(Gtk.FileFilter)
+        lista.append(filtro)
+        dlg.set_filters(lista)
+        pasta = os.path.dirname(self.papel) if self.papel else os.path.dirname(PAPEL_VOIDBR)
+        if os.path.isdir(pasta):
+            dlg.set_initial_folder(Gio.File.new_for_path(pasta))
+
+        def fim(d, res):
+            try:
+                f = d.open_finish(res)
+            except GLib.Error:
+                return
+            if f and f.get_path():
+                self.papel = f.get_path()
+                self.l_papel.set_text(os.path.basename(self.papel))
+        dlg.open(self, None, fim)
+
+    # ----- fonte do app -----
 
     def aplicar_fonte(self):
         nome = Gtk.Settings.get_default().props.gtk_font_name or ""
@@ -266,8 +706,8 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         sobre = Gtk.AboutDialog(transient_for=self, modal=True)
         sobre.set_program_name("VoidBR COSMIC Tweaks")
         sobre.set_version(VERSAO)
-        sobre.set_comments(_("Ajustes do VoidBR no COSMIC:\nidioma, teclado e fuso horário\n"
-                             "do sistema."))
+        sobre.set_comments(_("Ajustes do VoidBR no COSMIC:\naparência, painel e dock,\n"
+                             "janelas, idioma e região."))
         sobre.set_authors(["Vilmar Catafesta <vcatafesta@gmail.com>"])
         sobre.set_copyright("© 2026 Vilmar Catafesta")
         sobre.set_website("https://voidbr.org")
@@ -295,7 +735,7 @@ def main():
         print(f"voidbr-cosmic-tweaks {VERSAO}")
         return 0
     if "--help" in args or "-h" in args:
-        print(_("Uso: voidbr-cosmic-tweaks [--aba regiao]"))
+        print(_("Uso: voidbr-cosmic-tweaks [--aba aparencia|painel|janelas|regiao]"))
         return 0
     aba = None
     if "--aba" in args:

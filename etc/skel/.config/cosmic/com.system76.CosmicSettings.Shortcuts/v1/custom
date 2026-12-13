@@ -1,0 +1,9 @@
+{
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "F1",
+        description: Some("VoidBR COSMIC Tweaks"),
+    ): Spawn("voidbr-cosmic-tweaks"),
+}

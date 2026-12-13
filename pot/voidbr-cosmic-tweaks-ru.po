@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: voidbr-cosmic-tweaks\n"
-"POT-Creation-Date: 2026-12-13 07:55-0400\n"
-"PO-Revision-Date: 2026-12-13 07:55-0400\n"
+"POT-Creation-Date: 2026-12-13 16:16-0400\n"
+"PO-Revision-Date: 2026-12-13 16:16-0400\n"
 "Last-Translator: Vilmar Catafesta <vcatafesta@gmail.com>\n"
 "Language-Team: ru <https://github.com/chililinux/chili-tradutor-go>\n"
 "Language: ru\n"
@@ -14,54 +14,305 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:161
+#: usr/local/bin/voidbr-cosmic-tweaks:84
+msgid "Compacta"
+msgstr "Компактная"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:84
+msgid "Padrão"
+msgstr "По умолчанию"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:85
+msgid "Espaçosa"
+msgstr "Просторная"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:86
+msgid "⬆️ Em cima"
+msgstr "⬆️ Сверху"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:86 usr/local/bin/voidbr-cosmic-tweaks:87
+msgid "⬇️ Embaixo"
+msgstr "⬇️ Снизу"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:87
+msgid "⬅️ Esquerda"
+msgstr "⬅️ Слева"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:88
+msgid "➡️ Direita"
+msgstr "➡️ Справа"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:89
+msgid "Muito pequeno"
+msgstr "Очень маленький"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:89
+msgid "Pequeno"
+msgstr "Маленький"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:89
+msgid "Médio"
+msgstr "Средний"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:90
+msgid "Grande"
+msgstr "Большой"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:90
+msgid "Muito grande"
+msgstr "Очень большой"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:91
+msgid "Sempre visível"
+msgstr "Всегда видна"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:92
+msgid "Esconder quando uma janela encostar"
+msgstr "Скрывать, когда окно касается её"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:93
+msgid "Esconder sempre (aparece ao passar o mouse)"
+msgstr "Скрывать всегда (появляется при наведении мыши)"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:285
+msgid "modo escuro"
+msgstr "тёмный режим"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:288
+msgid "densidade"
+msgstr "плотность"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:298
+msgid "painel e dock"
+msgstr "панель и док"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:303
+msgid "painel"
+msgstr "панель"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:309
+msgid "dock"
+msgstr "док"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:314
+msgid "botões da janela"
+msgstr "кнопки окна"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:316
+msgid "mosaico"
+msgstr "мозаика"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:319
+msgid "papel de parede"
+msgstr "обои"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:325
+msgid "atalho no dock"
+msgstr "ярлык в доке"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:364
 msgid "Diminuir a fonte (Ctrl -)"
 msgstr "Уменьшить шрифт (Ctrl -)"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:162
+#: usr/local/bin/voidbr-cosmic-tweaks:365
 msgid "Tamanho normal (Ctrl 0)"
 msgstr "Обычный размер (Ctrl 0)"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:163
+#: usr/local/bin/voidbr-cosmic-tweaks:366
 msgid "Aumentar a fonte (Ctrl +)"
 msgstr "Увеличить шрифт (Ctrl +)"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:171
+#: usr/local/bin/voidbr-cosmic-tweaks:374
 msgid "ℹ️ Sobre / Créditos"
 msgstr "ℹ️ О программе / Авторы"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:197
-msgid "Idioma, teclado e fuso horário do sistema"
-msgstr "Язык, клавиатура и часовой пояс системы"
+#: usr/local/bin/voidbr-cosmic-tweaks:400
+msgid "Aparência, painel e dock, janelas, idioma e região"
+msgstr "Внешний вид, панель и док, окна, язык и регион"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:208
+#: usr/local/bin/voidbr-cosmic-tweaks:408
+msgid "🎨 Aparência"
+msgstr "🎨 Внешний вид"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:409
+msgid "📊 Painel e dock"
+msgstr "📊 Панель и док"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:410
+msgid "🪟 Janelas"
+msgstr "🪟 Окна"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:422
 msgid "🌐 Idioma e região"
 msgstr "🌐 Язык и регион"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:213
+#: usr/local/bin/voidbr-cosmic-tweaks:426
 #, python-format
-msgid "aba %s desligada: falta o pacote %s"
-msgstr "вкладка %s отключена: нет пакета %s"
+msgid "aba Idioma e região desligada: %s"
+msgstr "вкладка «Язык и регион» отключена: %s"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:216
+#: usr/local/bin/voidbr-cosmic-tweaks:438
+msgid "🔵 Padrão COSMIC"
+msgstr "🔵 Стандарт COSMIC"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:441
+msgid "↩️ Padrão VoidBR"
+msgstr "↩️ Стандарт VoidBR"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:444
+msgid "✅ Aplicar"
+msgstr "✅ Применить"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:524
+msgid "Aparência"
+msgstr "Внешний вид"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:525
+msgid "Modo escuro"
+msgstr "Тёмный режим"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:526
+msgid "Densidade da interface"
+msgstr "Плотность интерфейса"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:527
+msgid "espaço entre os elementos dos apps do COSMIC"
+msgstr "расстояние между элементами в приложениях COSMIC"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:528 usr/local/bin/voidbr-cosmic-tweaks:655
+msgid "Papel de parede"
+msgstr "Обои"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:529
+msgid "Imagem"
+msgstr "Изображение"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:533
+msgid "🖼️ Escolher…"
+msgstr "🖼️ Выбрать…"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:540
+msgid "Painel"
+msgstr "Панель"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:541
+msgid "Mostrar o painel"
+msgstr "Показывать панель"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:542
+msgid "a barra com relógio, bandeja e menus"
+msgstr "панель с часами, треем и меню"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:543 usr/local/bin/voidbr-cosmic-tweaks:547
+msgid "Posição"
+msgstr "Положение"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:544 usr/local/bin/voidbr-cosmic-tweaks:548
+msgid "Tamanho"
+msgstr "Размер"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:545
+msgid "Dock"
+msgstr "Док"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:546
+msgid "Mostrar o dock"
+msgstr "Показывать док"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:549
+msgid "Esconder"
+msgstr "Скрывать"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:553
+msgid "Barra de título"
+msgstr "Заголовок окна"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:554
+msgid "Botão minimizar"
+msgstr "Кнопка «Свернуть»"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:555
+msgid "Botão maximizar"
+msgstr "Кнопка «Развернуть»"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:556
+msgid "Mosaico"
+msgstr "Мозаика"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:557
+msgid "Mosaico automático"
+msgstr "Автоматическая мозаика"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:558
+msgid "as janelas novas se encaixam lado a lado, sem se sobrepor"
+msgstr "новые окна встают рядом, не перекрываясь"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:570
+msgid "— o atual —"
+msgstr "— текущие —"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:608
+msgid "✔ Configurações atuais carregadas."
+msgstr "✔ Текущие настройки загружены."
+
+#: usr/local/bin/voidbr-cosmic-tweaks:617
+msgid "↩️ Valores padrão do VoidBR carregados. Clique em ✅ Aplicar."
+msgstr "↩️ Значения VoidBR по умолчанию загружены. Нажмите ✅ Применить."
+
+#: usr/local/bin/voidbr-cosmic-tweaks:620
+msgid "Carregar o padrão do COSMIC?"
+msgstr "Загрузить стандарт COSMIC?"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:621
+msgid ""
+"Painel em cima, dock embaixo, botões e mosaico como vêm de fábrica.\n"
+"\n"
+"Nada é gravado até você clicar em ✅ Aplicar. O papel de parede não muda."
+msgstr ""
+"Панель сверху, док снизу, кнопки и мозаика — как с завода.\n"
+"\n"
+"Ничего не сохраняется, пока вы не нажмёте ✅ Применить. Обои не меняются."
+
+#: usr/local/bin/voidbr-cosmic-tweaks:624
+msgid "Cancelar"
+msgstr "Отмена"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:624
+msgid "Carregar"
+msgstr "Загрузить"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:632
+msgid "🔵 Valores padrão do COSMIC carregados. Clique em ✅ Aplicar."
+msgstr "🔵 Значения COSMIC по умолчанию загружены. Нажмите ✅ Применить."
+
+#: usr/local/bin/voidbr-cosmic-tweaks:648
 #, python-format
-msgid "aba %s desligada: %s"
-msgstr "вкладка %s отключена: %s"
+msgid " — o resto foi aplicado: %s."
+msgstr " — остальное применено: %s."
 
-#: usr/local/bin/voidbr-cosmic-tweaks:224
-msgid "Nenhuma aba disponível: instale o voidbr-utils."
-msgstr "Нет доступных вкладок: установите voidbr-utils."
+#: usr/local/bin/voidbr-cosmic-tweaks:650
+#, python-format
+msgid "✅ Aplicado: %s."
+msgstr "✅ Применено: %s."
 
-#: usr/local/bin/voidbr-cosmic-tweaks:269
+#: usr/local/bin/voidbr-cosmic-tweaks:652
+msgid "ℹ️ Nada mudou."
+msgstr "ℹ️ Ничего не изменилось."
+
+#: usr/local/bin/voidbr-cosmic-tweaks:656
+msgid "Imagens"
+msgstr "Изображения"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:709
 msgid ""
 "Ajustes do VoidBR no COSMIC:\n"
-"idioma, teclado e fuso horário\n"
-"do sistema."
+"aparência, painel e dock,\n"
+"janelas, idioma e região."
 msgstr ""
 "Настройки VoidBR для COSMIC:\n"
-"язык, клавиатура и часовой пояс\n"
-"системы."
+"внешний вид, панель и док,\n"
+"окна, язык и регион."
 
-#: usr/local/bin/voidbr-cosmic-tweaks:298
-msgid "Uso: voidbr-cosmic-tweaks [--aba regiao]"
-msgstr "Использование: voidbr-cosmic-tweaks [--aba regiao]"
+#: usr/local/bin/voidbr-cosmic-tweaks:738
+msgid "Uso: voidbr-cosmic-tweaks [--aba aparencia|painel|janelas|regiao]"
+msgstr "Использование: voidbr-cosmic-tweaks [--aba aparencia|painel|janelas|regiao]"

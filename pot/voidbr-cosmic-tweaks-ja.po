@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: voidbr-cosmic-tweaks\n"
-"POT-Creation-Date: 2026-12-13 07:55-0400\n"
-"PO-Revision-Date: 2026-12-13 07:55-0400\n"
+"POT-Creation-Date: 2026-12-13 16:16-0400\n"
+"PO-Revision-Date: 2026-12-13 16:16-0400\n"
 "Last-Translator: Vilmar Catafesta <vcatafesta@gmail.com>\n"
 "Language-Team: ja <https://github.com/chililinux/chili-tradutor-go>\n"
 "Language: ja\n"
@@ -14,54 +14,305 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:161
+#: usr/local/bin/voidbr-cosmic-tweaks:84
+msgid "Compacta"
+msgstr "コンパクト"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:84
+msgid "Padrão"
+msgstr "既定"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:85
+msgid "Espaçosa"
+msgstr "ゆったり"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:86
+msgid "⬆️ Em cima"
+msgstr "⬆️ 上"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:86 usr/local/bin/voidbr-cosmic-tweaks:87
+msgid "⬇️ Embaixo"
+msgstr "⬇️ 下"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:87
+msgid "⬅️ Esquerda"
+msgstr "⬅️ 左"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:88
+msgid "➡️ Direita"
+msgstr "➡️ 右"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:89
+msgid "Muito pequeno"
+msgstr "とても小さい"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:89
+msgid "Pequeno"
+msgstr "小"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:89
+msgid "Médio"
+msgstr "中"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:90
+msgid "Grande"
+msgstr "大"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:90
+msgid "Muito grande"
+msgstr "とても大きい"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:91
+msgid "Sempre visível"
+msgstr "常に表示"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:92
+msgid "Esconder quando uma janela encostar"
+msgstr "ウィンドウが触れたら隠す"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:93
+msgid "Esconder sempre (aparece ao passar o mouse)"
+msgstr "常に隠す（マウスを近づけると表示）"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:285
+msgid "modo escuro"
+msgstr "ダークモード"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:288
+msgid "densidade"
+msgstr "密度"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:298
+msgid "painel e dock"
+msgstr "パネルとドック"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:303
+msgid "painel"
+msgstr "パネル"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:309
+msgid "dock"
+msgstr "ドック"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:314
+msgid "botões da janela"
+msgstr "ウィンドウのボタン"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:316
+msgid "mosaico"
+msgstr "タイル表示"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:319
+msgid "papel de parede"
+msgstr "壁紙"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:325
+msgid "atalho no dock"
+msgstr "ドックのショートカット"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:364
 msgid "Diminuir a fonte (Ctrl -)"
 msgstr "文字を小さく (Ctrl -)"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:162
+#: usr/local/bin/voidbr-cosmic-tweaks:365
 msgid "Tamanho normal (Ctrl 0)"
 msgstr "標準サイズ (Ctrl 0)"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:163
+#: usr/local/bin/voidbr-cosmic-tweaks:366
 msgid "Aumentar a fonte (Ctrl +)"
 msgstr "文字を大きく (Ctrl +)"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:171
+#: usr/local/bin/voidbr-cosmic-tweaks:374
 msgid "ℹ️ Sobre / Créditos"
 msgstr "ℹ️ このアプリについて / クレジット"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:197
-msgid "Idioma, teclado e fuso horário do sistema"
-msgstr "システムの言語・キーボード・タイムゾーン"
+#: usr/local/bin/voidbr-cosmic-tweaks:400
+msgid "Aparência, painel e dock, janelas, idioma e região"
+msgstr "外観、パネルとドック、ウィンドウ、言語と地域"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:208
+#: usr/local/bin/voidbr-cosmic-tweaks:408
+msgid "🎨 Aparência"
+msgstr "🎨 外観"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:409
+msgid "📊 Painel e dock"
+msgstr "📊 パネルとドック"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:410
+msgid "🪟 Janelas"
+msgstr "🪟 ウィンドウ"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:422
 msgid "🌐 Idioma e região"
 msgstr "🌐 言語と地域"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:213
+#: usr/local/bin/voidbr-cosmic-tweaks:426
 #, python-format
-msgid "aba %s desligada: falta o pacote %s"
-msgstr "タブ %s を無効化: パッケージ %s がありません"
+msgid "aba Idioma e região desligada: %s"
+msgstr "「言語と地域」タブを無効化: %s"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:216
+#: usr/local/bin/voidbr-cosmic-tweaks:438
+msgid "🔵 Padrão COSMIC"
+msgstr "🔵 COSMIC の既定"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:441
+msgid "↩️ Padrão VoidBR"
+msgstr "↩️ VoidBR の既定"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:444
+msgid "✅ Aplicar"
+msgstr "✅ 適用"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:524
+msgid "Aparência"
+msgstr "外観"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:525
+msgid "Modo escuro"
+msgstr "ダークモード"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:526
+msgid "Densidade da interface"
+msgstr "インターフェースの密度"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:527
+msgid "espaço entre os elementos dos apps do COSMIC"
+msgstr "COSMIC アプリの要素どうしの間隔"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:528 usr/local/bin/voidbr-cosmic-tweaks:655
+msgid "Papel de parede"
+msgstr "壁紙"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:529
+msgid "Imagem"
+msgstr "画像"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:533
+msgid "🖼️ Escolher…"
+msgstr "🖼️ 選択…"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:540
+msgid "Painel"
+msgstr "パネル"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:541
+msgid "Mostrar o painel"
+msgstr "パネルを表示"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:542
+msgid "a barra com relógio, bandeja e menus"
+msgstr "時計・トレイ・メニューのあるバー"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:543 usr/local/bin/voidbr-cosmic-tweaks:547
+msgid "Posição"
+msgstr "位置"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:544 usr/local/bin/voidbr-cosmic-tweaks:548
+msgid "Tamanho"
+msgstr "サイズ"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:545
+msgid "Dock"
+msgstr "ドック"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:546
+msgid "Mostrar o dock"
+msgstr "ドックを表示"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:549
+msgid "Esconder"
+msgstr "隠す"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:553
+msgid "Barra de título"
+msgstr "タイトルバー"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:554
+msgid "Botão minimizar"
+msgstr "最小化ボタン"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:555
+msgid "Botão maximizar"
+msgstr "最大化ボタン"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:556
+msgid "Mosaico"
+msgstr "タイル表示"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:557
+msgid "Mosaico automático"
+msgstr "自動タイル表示"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:558
+msgid "as janelas novas se encaixam lado a lado, sem se sobrepor"
+msgstr "新しいウィンドウは重ならずに並んで配置されます"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:570
+msgid "— o atual —"
+msgstr "— 現在のもの —"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:608
+msgid "✔ Configurações atuais carregadas."
+msgstr "✔ 現在の設定を読み込みました。"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:617
+msgid "↩️ Valores padrão do VoidBR carregados. Clique em ✅ Aplicar."
+msgstr "↩️ VoidBR の既定値を読み込みました。✅ 適用 をクリックしてください。"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:620
+msgid "Carregar o padrão do COSMIC?"
+msgstr "COSMIC の既定を読み込みますか？"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:621
+msgid ""
+"Painel em cima, dock embaixo, botões e mosaico como vêm de fábrica.\n"
+"\n"
+"Nada é gravado até você clicar em ✅ Aplicar. O papel de parede não muda."
+msgstr ""
+"上にパネル、下にドック、ボタンとタイル表示は出荷時のまま。\n"
+"\n"
+"✅ 適用 をクリックするまで何も保存されません。壁紙は変わりません。"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:624
+msgid "Cancelar"
+msgstr "キャンセル"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:624
+msgid "Carregar"
+msgstr "読み込む"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:632
+msgid "🔵 Valores padrão do COSMIC carregados. Clique em ✅ Aplicar."
+msgstr "🔵 COSMIC の既定値を読み込みました。✅ 適用 をクリックしてください。"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:648
 #, python-format
-msgid "aba %s desligada: %s"
-msgstr "タブ %s を無効化: %s"
+msgid " — o resto foi aplicado: %s."
+msgstr " — ほかは適用しました: %s。"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:224
-msgid "Nenhuma aba disponível: instale o voidbr-utils."
-msgstr "利用できるタブがありません。voidbr-utils をインストールしてください。"
+#: usr/local/bin/voidbr-cosmic-tweaks:650
+#, python-format
+msgid "✅ Aplicado: %s."
+msgstr "✅ 適用しました: %s。"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:269
+#: usr/local/bin/voidbr-cosmic-tweaks:652
+msgid "ℹ️ Nada mudou."
+msgstr "ℹ️ 変更はありません。"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:656
+msgid "Imagens"
+msgstr "画像"
+
+#: usr/local/bin/voidbr-cosmic-tweaks:709
 msgid ""
 "Ajustes do VoidBR no COSMIC:\n"
-"idioma, teclado e fuso horário\n"
-"do sistema."
+"aparência, painel e dock,\n"
+"janelas, idioma e região."
 msgstr ""
 "COSMIC 向けの VoidBR の調整:\n"
-"システムの言語・キーボード・\n"
-"タイムゾーン。"
+"外観、パネルとドック、\n"
+"ウィンドウ、言語と地域。"
 
-#: usr/local/bin/voidbr-cosmic-tweaks:298
-msgid "Uso: voidbr-cosmic-tweaks [--aba regiao]"
-msgstr "使い方: voidbr-cosmic-tweaks [--aba regiao]"
+#: usr/local/bin/voidbr-cosmic-tweaks:738
+msgid "Uso: voidbr-cosmic-tweaks [--aba aparencia|painel|janelas|regiao]"
+msgstr "使い方: voidbr-cosmic-tweaks [--aba aparencia|painel|janelas|regiao]"
