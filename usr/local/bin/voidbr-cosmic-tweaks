@@ -3,7 +3,7 @@
 #
 #   voidbr-cosmic-tweaks
 #   Created: dom 13 dez 2026 08:10:00 -04
-#   Altered: qua 16 dez 2026 00:22:12 -04
+#   Altered: qua 16 dez 2026 00:28:54 -04
 #
 #   Copyright (c) 2026, Vilmar Catafesta <vcatafesta@gmail.com>
 #   Copyright (c) 2026, VoidLinuxBR Team
@@ -11,6 +11,8 @@
 #   All rights reserved.
 #
 #   ChangeLog:
+#   - v2.0.2 (2026-12-16): Os números ao lado das barras de ajuste aparecem desde o início
+#     (antes, um ajuste que começava no mínimo ficava sem o número).
 #   - v2.0.1 (2026-12-16): Papel de parede: ao escolher uma imagem pelo
 #     "🖼️ Escolher…" que não estava na lista, o app trocava pela primeira da lista.
 #   - v2.0 (2026-12-16): As mesmas abas dos outros voidbr-*-tweaks (dentro do que o
@@ -88,7 +90,7 @@ gettext.bindtextdomain("voidbr-cosmic-tweaks", "/usr/share/locale")
 gettext.textdomain("voidbr-cosmic-tweaks")
 _ = gettext.gettext
 
-VERSAO = "2.0.1"
+VERSAO = "2.0.2"
 APP_ID = "org.voidbr.CosmicTweaks"
 MODULOS = "/usr/lib/voidbr"
 
@@ -754,6 +756,8 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         esc.set_draw_value(False)
         val = Gtk.Label(xalign=1, width_chars=6)
         esc.connect("value-changed", lambda e: val.set_text(f"{int(e.get_value())}{sufixo}"))
+        # o rótulo já nasce com o valor: no mínimo, set_value() não dispara o sinal
+        val.set_text(f"{int(esc.get_value())}{sufixo}")
         g.attach(esc, 1, g._linha, 1, 1)
         g.attach(val, 2, g._linha, 1, 1)
         self._avanca(g, dica)
