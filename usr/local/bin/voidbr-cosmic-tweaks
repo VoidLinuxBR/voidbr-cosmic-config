@@ -3,7 +3,7 @@
 #
 #   voidbr-cosmic-tweaks
 #   Created: dom 13 dez 2026 08:10:00 -04
-#   Altered: ter 15 dez 2026 12:54:18 -04
+#   Altered: qua 16 dez 2026 00:11:14 -04
 #
 #   Copyright (c) 2026, Vilmar Catafesta <vcatafesta@gmail.com>
 #   Copyright (c) 2026, VoidLinuxBR Team
@@ -11,6 +11,14 @@
 #   All rights reserved.
 #
 #   ChangeLog:
+#   - v2.0 (2026-12-16): As mesmas abas dos outros voidbr-*-tweaks (dentro do que o
+#     COSMIC deixa ajustar): 🖼️ Papel de parede em aba própria (com as imagens do
+#     VoidBR), ⌨️ Teclado, mouse e touchpad (Num Lock, repetição, toque para clicar,
+#     rolagem natural, desligar enquanto digita e velocidade) e 🗂️ Áreas de
+#     trabalho (separadas por monitor ou iguais em todos, em coluna ou em linha).
+#     Janelas: foco segue o mouse e destaque da janela em foco. Grava só os campos
+#     que o app ajusta nos arquivos do cosmic-comp (o resto continua como estava).
+#     Menu: "⚙️ Configurações do COSMIC".
 #   - v1.2 (2026-12-15): Modo de configuração e perfis (voidbr_modo_ui, do
 #     voidbr-utils): botão "👤 Usuário" (configuração própria: as atualizações
 #     dos pacotes não mexem na pasta; pode restaurar a guardada), botão
@@ -61,6 +69,7 @@ O app só guarda a fonte dele mesmo em ~/.config/voidbr/cosmic-tweaks.json.
 """
 
 import gettext
+import glob
 import json
 import os
 import re
@@ -77,7 +86,7 @@ gettext.bindtextdomain("voidbr-cosmic-tweaks", "/usr/share/locale")
 gettext.textdomain("voidbr-cosmic-tweaks")
 _ = gettext.gettext
 
-VERSAO = "1.2"
+VERSAO = "2.0"
 APP_ID = "org.voidbr.CosmicTweaks"
 MODULOS = "/usr/lib/voidbr"
 
@@ -87,6 +96,13 @@ PREFS_APP = os.path.join(CONFIG, "voidbr", "cosmic-tweaks.json")
 ESCALA_MIN, ESCALA_MAX = 0.7, 2.0
 
 PAPEL_VOIDBR = "/usr/share/backgrounds/voidbr/voidbr-wallpaper.avif"
+PAPEL_PASTAS = ["/usr/share/backgrounds/voidbr", "/usr/share/backgrounds/cosmic",
+                os.path.join(HOME, ".local/share/backgrounds")]
+PAPEL_EXT = (".avif", ".jpg", ".jpeg", ".png", ".webp", ".jxl")
+MODOS_AREAS = [("OutputBound", _("Separadas em cada monitor")),
+               ("Global", _("As mesmas em todos os monitores"))]
+ARRUMACAO_AREAS = [("Vertical", _("Em coluna (passa para cima e para baixo)")),
+                   ("Horizontal", _("Em linha (passa para os lados)"))]
 
 DENSIDADES = [("Compact", _("Compacta")), ("Standard", _("Padrão")),
               ("Spacious", _("Espaçosa"))]
@@ -213,6 +229,177 @@ def _ron_lista(itens):
     return "[\n" + "".join(f'    "{i}",\n' for i in itens) + "]"
 
 
+# ---------------------------------------------------------------------------
+#   RON do cosmic-comp: só os campos que o app ajusta mudam, o resto fica
+# ---------------------------------------------------------------------------
+
+def _dividir(texto):
+    """Partes separadas por vírgula no primeiro nível de parênteses/colchetes."""
+    partes, nivel, atual, aspas = [], 0, "", False
+    for c in texto:
+        if c == '"' and not atual.endswith("\\"):
+            aspas = not aspas
+        if not aspas:
+            if c in "([{":
+                nivel += 1
+            elif c in ")]}":
+                nivel -= 1
+            elif c == "," and nivel == 0:
+                partes.append(atual.strip())
+                atual = ""
+                continue
+        atual += c
+    if atual.strip():
+        partes.append(atual.strip())
+    return partes
+
+
+def ron_campos(texto):
+    """'(a: 1, b: Some((c: 2)))' -> {"a": "1", "b": "Some((c: 2))"} (mantém a ordem)."""
+    t = (texto or "").strip()
+    if not (t.startswith("(") and t.endswith(")")):
+        return {}
+    campos = {}
+    for parte in _dividir(t[1:-1]):
+        if ":" in parte:
+            k, v = parte.split(":", 1)
+            campos[k.strip()] = v.strip()
+    return campos
+
+
+def ron_some(valor):
+    """'Some(x)' -> 'x'; 'None' ou vazio -> None."""
+    v = (valor or "").strip()
+    if v.startswith("Some(") and v.endswith(")"):
+        return v[5:-1].strip()
+    return None
+
+
+def ron_montar(campos, recuo=""):
+    corpo = "".join(f"{recuo}    {k}: {v},\n" for k, v in campos.items())
+    return "(\n" + corpo + recuo + ")"
+
+
+def _ron_bool(v, padrao):
+    v = (v or "").strip()
+    if v.startswith("Some("):
+        v = v[5:-1]
+    return padrao if v not in ("true", "false") else v == "true"
+
+
+def _ron_float(v, padrao):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return padrao
+
+
+def entrada_ler(chave):
+    """Touchpad (input_touchpad) ou mouse (input_default) do cosmic-comp."""
+    c = ron_campos(cler(ID_COMP, chave, "()"))
+    tap = ron_campos(ron_some(c.get("tap_config")) or "")
+    rolar = ron_campos(ron_some(c.get("scroll_config")) or "")
+    acel = ron_campos(ron_some(c.get("acceleration")) or "")
+    return {"toque": _ron_bool(tap.get("enabled"), False),
+            "natural": _ron_bool(rolar.get("natural_scroll"), False),
+            "digitando": _ron_bool(c.get("disable_while_typing"), True),
+            "velocidade": round(_ron_float(acel.get("speed"), 0.0), 1)}
+
+
+def entrada_gravar(chave, toque=None, natural=None, digitando=None, velocidade=None):
+    c = ron_campos(cler(ID_COMP, chave, "()")) or {"state": "Enabled"}
+    c.setdefault("state", "Enabled")
+    if toque is not None:
+        tap = ron_campos(ron_some(c.get("tap_config")) or "") or {
+            "enabled": "false", "button_map": "Some(LeftRightMiddle)", "drag": "true",
+            "drag_lock": "false"}
+        tap["enabled"] = "true" if toque else "false"
+        c["tap_config"] = "Some(" + ron_montar(tap, "    ") + ")"
+    if natural is not None:
+        rolar = ron_campos(ron_some(c.get("scroll_config")) or "") or {
+            "method": "None", "natural_scroll": "None", "scroll_button": "None",
+            "scroll_factor": "None"}
+        rolar["natural_scroll"] = "Some(%s)" % ("true" if natural else "false")
+        c["scroll_config"] = "Some(" + ron_montar(rolar, "    ") + ")"
+    if digitando is not None:
+        c["disable_while_typing"] = "Some(%s)" % ("true" if digitando else "false")
+    if velocidade is not None:
+        acel = ron_campos(ron_some(c.get("acceleration")) or "") or {"profile": "None"}
+        acel["speed"] = "%.1f" % float(velocidade)
+        c["acceleration"] = "Some(" + ron_montar(acel, "    ") + ")"
+    cgravar(ID_COMP, chave, ron_montar(c))
+
+
+def _rc_conf():
+    val = {}
+    try:
+        with open("/etc/rc.conf", encoding="utf-8") as f:
+            for linha in f:
+                m = re.match(r'^\s*(XKB_\w+)\s*=\s*"?([^"#]*?)"?\s*(#.*)?$', linha)
+                if m:
+                    val[m.group(1)] = m.group(2).strip()
+    except OSError:
+        pass
+    return val
+
+
+def teclado_ler():
+    x = ron_campos(cler(ID_COMP, "xkb_config", "()"))
+    k = ron_campos(cler(ID_COMP, "keyboard_config", "()"))
+    try:
+        atraso, taxa = int(x.get("repeat_delay", 600)), int(x.get("repeat_rate", 25))
+    except ValueError:
+        atraso, taxa = 600, 25
+    return {"numlock": k.get("numlock_state", "BootOff") == "BootOn",
+            "repeticao": taxa, "atraso": atraso}
+
+
+def teclado_gravar(numlock, taxa, atraso):
+    """Só a repetição no xkb_config (o layout é o do sistema: o voidbr-session-keyboard
+    grava e mantém a repetição) e o Num Lock no keyboard_config."""
+    x = ron_campos(cler(ID_COMP, "xkb_config", "()", usuario=True))
+    if not x:  # ainda sem o arquivo: o layout do /etc/rc.conf, como o voidbr-session-keyboard
+        rc = _rc_conf()
+        opcoes = rc.get("XKB_OPTIONS")
+        x = {"rules": '""', "model": '"%s"' % (rc.get("XKB_MODEL") or "pc105"),
+             "layout": '"%s"' % rc.get("XKB_LAYOUT", ""), "variant": '"%s"' % rc.get("XKB_VARIANT", ""),
+             "options": 'Some("%s")' % opcoes if opcoes else "None"}
+    x["repeat_delay"] = str(int(atraso))
+    x["repeat_rate"] = str(int(taxa))
+    cgravar(ID_COMP, "xkb_config", ron_montar(x))
+    k = ron_campos(cler(ID_COMP, "keyboard_config", "()")) or {}
+    k["numlock_state"] = "BootOn" if numlock else "BootOff"
+    cgravar(ID_COMP, "keyboard_config", ron_montar(k))
+
+
+def areas_ler():
+    w = ron_campos(cler(ID_COMP, "workspaces", "()"))
+    return {"areas_modo": w.get("workspace_mode", "OutputBound"),
+            "areas_arrumacao": w.get("workspace_layout", "Vertical")}
+
+
+def areas_gravar(modo, arrumacao):
+    w = ron_campos(cler(ID_COMP, "workspaces", "()")) or {}
+    w["workspace_mode"] = modo
+    w["workspace_layout"] = arrumacao
+    cgravar(ID_COMP, "workspaces", ron_montar(w))
+
+
+def papeis():
+    lista, vistos = [], set()
+    for pasta in PAPEL_PASTAS:
+        for arq in sorted(glob.glob(os.path.join(pasta, "*")), key=str.lower):
+            if not arq.lower().endswith(PAPEL_EXT) or os.path.islink(arq):
+                continue
+            real = os.path.realpath(arq)
+            if real in vistos:
+                continue
+            vistos.add(real)
+            nome = os.path.splitext(os.path.basename(arq))[0].replace("_", " ").replace("-", " ")
+            lista.append((real, nome))
+    return lista
+
+
 def papel_atual():
     m = re.search(r'source:\s*Path\("([^"]*)"\)', cler(ID_FUNDO, "all", ""))
     return m.group(1) if m else ""
@@ -248,11 +435,24 @@ def _valores(usuario):
         "minimizar": _bool(cler(ID_TK, "show_minimize", "true", usuario)),
         "maximizar": _bool(cler(ID_TK, "show_maximize", "true", usuario)),
         "mosaico": _bool(cler(ID_COMP, "autotile", "false", usuario)),
+        "foco_mouse": _bool(cler(ID_COMP, "focus_follows_cursor", "false", usuario)),
+        "destaque_jan": _bool(cler(ID_COMP, "active_hint", "true", usuario)),
     }
+
+
+# teclado, áreas: o mesmo no VoidBR e no COSMIC de fábrica. Mouse e touchpad não
+# entram nos padrões: ficam como estão.
+PADRAO_ENTRADA = {"numlock": False, "repeticao": 25, "atraso": 600,
+                  "areas_modo": "OutputBound", "areas_arrumacao": "Vertical"}
 
 
 def valores_atuais():
     v = _valores(True)
+    v.update(teclado_ler())
+    v.update(areas_ler())
+    tp, ms = entrada_ler("input_touchpad"), entrada_ler("input_default")
+    v.update(tp)
+    v.update(natural_mouse=ms["natural"], velocidade_mouse=ms["velocidade"])
     v["papel"] = papel_atual()
     v["fav_voidbr"] = FAVORITO_TWEAKS in _lista_ron(cler(ID_FAVORITOS, "favorites",
                                                          FAVORITOS_FABRICA))
@@ -264,6 +464,7 @@ def valores_cosmic():
     v = _valores(False)
     v["papel"] = None
     v["fav_voidbr"] = None
+    v.update(PADRAO_ENTRADA)
     return v
 
 
@@ -271,6 +472,7 @@ def valores_voidbr():
     """Padrão VoidBR: o COSMIC de fábrica com o papel de parede e o atalho do VoidBR."""
     v = _valores(False)
     v.update(escuro=True, papel=PAPEL_VOIDBR, fav_voidbr=True)
+    v.update(PADRAO_ENTRADA)
     return v
 
 
@@ -322,6 +524,23 @@ def aplicar(v, antes):
     if mudou("mosaico"):
         tentar(_("mosaico"), lambda: cgravar(ID_COMP, "autotile",
                                              "true" if v["mosaico"] else "false"))
+    if mudou("foco_mouse"):
+        tentar(_("foco segue o mouse"), lambda: cgravar(ID_COMP, "focus_follows_cursor",
+                                                       "true" if v["foco_mouse"] else "false"))
+    if mudou("destaque_jan"):
+        tentar(_("destaque da janela em foco"),
+               lambda: cgravar(ID_COMP, "active_hint", "true" if v["destaque_jan"] else "false"))
+    if mudou("numlock", "repeticao", "atraso"):
+        tentar(_("teclado"), lambda: teclado_gravar(v["numlock"], v["repeticao"], v["atraso"]))
+    if mudou("toque", "natural", "digitando", "velocidade"):
+        tentar(_("touchpad"), lambda: entrada_gravar(
+            "input_touchpad", toque=v["toque"], natural=v["natural"], digitando=v["digitando"],
+            velocidade=v["velocidade"]))
+    if mudou("natural_mouse", "velocidade_mouse"):
+        tentar(_("mouse"), lambda: entrada_gravar("input_default", natural=v["natural_mouse"],
+                                                  velocidade=v["velocidade_mouse"]))
+    if mudou("areas_modo", "areas_arrumacao"):
+        tentar(_("áreas de trabalho"), lambda: areas_gravar(v["areas_modo"], v["areas_arrumacao"]))
     if v.get("papel") and mudou("papel"):
         tentar(_("papel de parede"), lambda: papel_gravar(v["papel"]))
     if v.get("fav_voidbr") and not antes.get("fav_voidbr"):
@@ -378,11 +597,13 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         cab.pack_start(fonte)
 
         menu = Gio.Menu()
+        menu.append(_("⚙️ Configurações do COSMIC"), "win.sistema")
         menu.append(_("ℹ️ Sobre / Créditos"), "win.sobre")
         bmenu = Gtk.MenuButton(icon_name="open-menu-symbolic")
         bmenu.set_menu_model(menu)
         cab.pack_end(bmenu)
         for nome, cb in (("sobre", self.ao_clicar_sobre),
+                         ("sistema", self.ao_clicar_sistema),
                          ("fonte_mais", lambda *_a: self.mudar_fonte(1)),
                          ("fonte_menos", lambda *_a: self.mudar_fonte(-1)),
                          ("fonte_normal", lambda *_a: self.mudar_fonte(0))):
@@ -404,7 +625,8 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         titulo = Gtk.Label(label="🛠️ VoidBR COSMIC Tweaks", xalign=0)
         titulo.add_css_class("titulo-app")
         caixa.append(titulo)
-        sub = Gtk.Label(label=_("Aparência, painel e dock, janelas, idioma e região"), xalign=0)
+        sub = Gtk.Label(label=_("Aparência, painel e dock, janelas, papel de parede, teclado, "
+                                "áreas de trabalho, idioma e região"), xalign=0, wrap=True)
         sub.add_css_class("subtitulo")
         caixa.append(sub)
 
@@ -414,7 +636,11 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         self.indice_aba = {}
         for chave, rotulo, fabrica in (("aparencia", _("🎨 Aparência"), self._aba_aparencia),
                                        ("painel", _("📊 Painel e dock"), self._aba_painel),
-                                       ("janelas", _("🪟 Janelas"), self._aba_janelas)):
+                                       ("janelas", _("🪟 Janelas"), self._aba_janelas),
+                                       ("papel", _("🖼️ Papel de parede"), self._aba_papel),
+                                       ("teclado", _("⌨️ Teclado, mouse e touchpad"),
+                                        self._aba_teclado),
+                                       ("areas", _("🗂️ Áreas de trabalho"), self._aba_areas)):
             rolagem = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
             rolagem.set_child(fabrica())
             self.indice_aba[chave] = self.abas.append_page(rolagem, Gtk.Label(label=rotulo))
@@ -543,8 +769,15 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         self.w_escuro = self._chave(g, _("Modo escuro"))
         self.w_densidade = self._lista(g, _("Densidade da interface"), DENSIDADES,
                                        _("espaço entre os elementos dos apps do COSMIC"))
-        self._secao(g, _("Papel de parede"))
-        self._rotulo(g, _("Imagem"))
+        return g
+
+    def _aba_papel(self):
+        g = self._grade(_("Papel de parede"))
+        self.op_papel = papeis()
+        self.w_papel = self._lista(g, _("Imagem"), self.op_papel,
+                                   _("Imagens do voidbr-wallpapers e de ~/.local/share/backgrounds."))
+        self.w_papel.connect("notify::selected", self._ao_escolher_lista)
+        self._rotulo(g, _("Escolhida"))
         self.l_papel = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE,
                                  max_width_chars=28)
         g.attach(self.l_papel, 1, g._linha, 1, 1)
@@ -552,6 +785,66 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         b.connect("clicked", self.ao_escolher_papel)
         g.attach(b, 2, g._linha, 1, 1)
         g._linha += 1
+        self._aviso(g, _("Vale para todas as áreas de trabalho e todos os monitores."))
+        return g
+
+    def _papel_na_lista(self):
+        """Mostra na lista o papel em uso; se ele não estiver nela, entra no começo."""
+        if not self.papel:
+            return
+        real = os.path.realpath(self.papel)
+        if real not in [v for v, _r in self.op_papel]:
+            nome = os.path.splitext(os.path.basename(real))[0].replace("_", " ").replace("-", " ")
+            self.op_papel.insert(0, (real, nome))
+            self.w_papel._opcoes = list(self.op_papel)
+            self.w_papel.get_model().splice(0, 0, [nome])
+        anterior = getattr(self, "_mostrando", False)
+        self._mostrando = True
+        _escolha(self.w_papel, self.op_papel, real)
+        self._mostrando = anterior
+
+    def _ao_escolher_lista(self, *_args):
+        if getattr(self, "_mostrando", False):
+            return
+        p = self._valor_dd(self.w_papel)
+        if p:
+            self.papel = p
+            self.l_papel.set_text(os.path.basename(p))
+
+    def _aviso(self, g, texto):
+        a = Gtk.Label(label=texto, xalign=0, wrap=True)
+        a.add_css_class("aviso")
+        g.attach(a, 0, g._linha, 3, 1)
+        g._linha += 1
+
+    def _aba_teclado(self):
+        g = self._grade(_("Teclado"))
+        self._aviso(g, _("ℹ️ O layout do teclado é o do sistema, o mesmo do terminal e da tela "
+                         "de login: troque na aba 🌐 Idioma e região."))
+        self.w_numlock = self._chave(g, _("Num Lock ligado ao entrar"), _("Vale no próximo login."))
+        self.w_repeticao = self._escala(g, _("Velocidade de repetição"), 10, 60, "/s",
+                                        _("Quantas vezes por segundo a tecla segurada se repete."))
+        self.w_atraso = self._escala(g, _("Espera antes de repetir"), 150, 1000, " ms")
+        self._secao(g, _("Touchpad"))
+        self.w_toque = self._chave(g, _("Toque para clicar"))
+        self.w_natural = self._chave(g, _("Rolagem natural"),
+                                     _("O conteúdo acompanha os dedos, como no celular."))
+        self.w_digitando = self._chave(g, _("Desligar enquanto digita"),
+                                       _("Evita clique sem querer com a palma da mão."))
+        self.w_velocidade = self._escala(g, _("Velocidade do ponteiro"), -10, 10, "",
+                                         _("0 é o padrão."))
+        self._secao(g, _("Mouse"))
+        self.w_natural_mouse = self._chave(g, _("Rolagem natural"))
+        self.w_velocidade_mouse = self._escala(g, _("Velocidade do ponteiro"), -10, 10, "",
+                                               _("0 é o padrão."))
+        return g
+
+    def _aba_areas(self):
+        g = self._grade(_("Áreas de trabalho"))
+        self.w_areas_modo = self._lista(g, _("Com mais de um monitor"), MODOS_AREAS)
+        self.w_areas_arrumacao = self._lista(g, _("Arrumação"), ARRUMACAO_AREAS)
+        self._aviso(g, _("No COSMIC as áreas aparecem sozinhas: sempre sobra uma vazia no fim. "
+                         "Super+1…9 vai para a área; Super+Shift+1…9 leva a janela junto."))
         return g
 
     def _aba_painel(self):
@@ -575,17 +868,24 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         self.w_mosaico = self._chave(g, _("Mosaico automático"),
                                      _("as janelas novas se encaixam lado a lado, sem se "
                                        "sobrepor"))
+        self._secao(g, _("Comportamento"))
+        self.w_foco = self._chave(g, _("Foco segue o mouse"),
+                                  _("A janela sob o mouse recebe o teclado, sem precisar clicar."))
+        self.w_destaque_jan = self._chave(g, _("Destacar a janela em foco"),
+                                          _("uma borda na cor de destaque em volta dela"))
         return g
 
     # ----- valores na tela -----
 
     def mostrar(self, v):
+        self._mostrando = True
         self.w_escuro.set_active(v["escuro"])
         _escolha(self.w_densidade, DENSIDADES, v["densidade"])
         if v.get("papel") is not None:
             self.papel = v["papel"]
         self.l_papel.set_text(os.path.basename(self.papel) if self.papel
                               else _("— o atual —"))
+        self._papel_na_lista()
         if v.get("fav_voidbr") is not None:
             self.fav_voidbr = v["fav_voidbr"]
         self.w_painel.set_active(v["painel"])
@@ -598,6 +898,22 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         self.w_minimizar.set_active(v["minimizar"])
         self.w_maximizar.set_active(v["maximizar"])
         self.w_mosaico.set_active(v["mosaico"])
+        self.w_foco.set_active(v["foco_mouse"])
+        self.w_destaque_jan.set_active(v["destaque_jan"])
+        _escolha(self.w_areas_modo, MODOS_AREAS, v["areas_modo"])
+        _escolha(self.w_areas_arrumacao, ARRUMACAO_AREAS, v["areas_arrumacao"])
+        self.w_numlock.set_active(v["numlock"])
+        self.w_repeticao.set_value(v["repeticao"])
+        self.w_atraso.set_value(v["atraso"])
+        for k, w in (("toque", self.w_toque), ("natural", self.w_natural),
+                     ("digitando", self.w_digitando), ("natural_mouse", self.w_natural_mouse)):
+            if k in v:
+                w.set_active(v[k])
+        for k, w in (("velocidade", self.w_velocidade),
+                     ("velocidade_mouse", self.w_velocidade_mouse)):
+            if k in v:
+                w.set_value(round(v[k] * 10))
+        self._mostrando = False
 
     def coletar(self):
         return {
@@ -615,6 +931,19 @@ class JanelaTweaks(Gtk.ApplicationWindow):
             "minimizar": self.w_minimizar.get_active(),
             "maximizar": self.w_maximizar.get_active(),
             "mosaico": self.w_mosaico.get_active(),
+            "foco_mouse": self.w_foco.get_active(),
+            "destaque_jan": self.w_destaque_jan.get_active(),
+            "areas_modo": self._valor_dd(self.w_areas_modo),
+            "areas_arrumacao": self._valor_dd(self.w_areas_arrumacao),
+            "numlock": self.w_numlock.get_active(),
+            "repeticao": int(self.w_repeticao.get_value()),
+            "atraso": int(self.w_atraso.get_value()),
+            "toque": self.w_toque.get_active(),
+            "natural": self.w_natural.get_active(),
+            "digitando": self.w_digitando.get_active(),
+            "velocidade": round(self.w_velocidade.get_value() / 10, 1),
+            "natural_mouse": self.w_natural_mouse.get_active(),
+            "velocidade_mouse": round(self.w_velocidade_mouse.get_value() / 10, 1),
         }
 
     def recarregar(self):
@@ -706,6 +1035,7 @@ class JanelaTweaks(Gtk.ApplicationWindow):
             if f and f.get_path():
                 self.papel = f.get_path()
                 self.l_papel.set_text(os.path.basename(self.papel))
+                self._papel_na_lista()
         dlg.open(self, None, fim)
 
     # ----- fonte do app -----
@@ -738,12 +1068,21 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         except OSError:
             pass
 
+    def ao_clicar_sistema(self, *_args):
+        try:
+            import subprocess
+            subprocess.Popen(["cosmic-settings"], stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        except OSError:
+            self.status(_("⚠️ Não foi possível abrir: %s") % "cosmic-settings")
+
     def ao_clicar_sobre(self, *_args):
         sobre = Gtk.AboutDialog(transient_for=self, modal=True)
         sobre.set_program_name("VoidBR COSMIC Tweaks")
         sobre.set_version(VERSAO)
-        sobre.set_comments(_("Ajustes do VoidBR no COSMIC:\naparência, painel e dock,\n"
-                             "janelas, idioma e região."))
+        sobre.set_comments(_("Ajustes do VoidBR no COSMIC:\naparência, painel e dock, janelas,\n"
+                             "papel de parede, teclado, áreas de trabalho,\nidioma e região."))
         sobre.set_authors(["Vilmar Catafesta <vcatafesta@gmail.com>"])
         sobre.set_copyright("© 2026 Vilmar Catafesta")
         sobre.set_website("https://voidbr.org")
@@ -771,7 +1110,7 @@ def main():
         print(f"voidbr-cosmic-tweaks {VERSAO}")
         return 0
     if "--help" in args or "-h" in args:
-        print(_("Uso: voidbr-cosmic-tweaks [--aba aparencia|painel|janelas|regiao]"))
+        print(_("Uso: voidbr-cosmic-tweaks [--aba aparencia|painel|janelas|papel|teclado|areas|regiao]"))
         return 0
     aba = None
     if "--aba" in args:
