@@ -3,7 +3,7 @@
 #
 #   voidbr-cosmic-tweaks
 #   Created: dom 13 dez 2026 08:10:00 -04
-#   Altered: qua 16 dez 2026 00:11:14 -04
+#   Altered: qua 16 dez 2026 00:22:12 -04
 #
 #   Copyright (c) 2026, Vilmar Catafesta <vcatafesta@gmail.com>
 #   Copyright (c) 2026, VoidLinuxBR Team
@@ -11,6 +11,8 @@
 #   All rights reserved.
 #
 #   ChangeLog:
+#   - v2.0.1 (2026-12-16): Papel de parede: ao escolher uma imagem pelo
+#     "🖼️ Escolher…" que não estava na lista, o app trocava pela primeira da lista.
 #   - v2.0 (2026-12-16): As mesmas abas dos outros voidbr-*-tweaks (dentro do que o
 #     COSMIC deixa ajustar): 🖼️ Papel de parede em aba própria (com as imagens do
 #     VoidBR), ⌨️ Teclado, mouse e touchpad (Num Lock, repetição, toque para clicar,
@@ -86,7 +88,7 @@ gettext.bindtextdomain("voidbr-cosmic-tweaks", "/usr/share/locale")
 gettext.textdomain("voidbr-cosmic-tweaks")
 _ = gettext.gettext
 
-VERSAO = "2.0"
+VERSAO = "2.0.1"
 APP_ID = "org.voidbr.CosmicTweaks"
 MODULOS = "/usr/lib/voidbr"
 
@@ -793,13 +795,13 @@ class JanelaTweaks(Gtk.ApplicationWindow):
         if not self.papel:
             return
         real = os.path.realpath(self.papel)
+        anterior = getattr(self, "_mostrando", False)
+        self._mostrando = True  # mexer na lista muda a seleção: não pode trocar o papel
         if real not in [v for v, _r in self.op_papel]:
             nome = os.path.splitext(os.path.basename(real))[0].replace("_", " ").replace("-", " ")
             self.op_papel.insert(0, (real, nome))
             self.w_papel._opcoes = list(self.op_papel)
             self.w_papel.get_model().splice(0, 0, [nome])
-        anterior = getattr(self, "_mostrando", False)
-        self._mostrando = True
         _escolha(self.w_papel, self.op_papel, real)
         self._mostrando = anterior
 
